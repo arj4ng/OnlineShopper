@@ -45,13 +45,19 @@ class ShopViewModel : ViewModel() {
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var limitInput by mutableStateOf("")
+        private set
+
     init {
         loadProducts()
     }
 
     // Hier lädt App Artikel beim Start
-    private fun loadProducts() {
+    private fun loadProducts(limit: Int? = null) {
         viewModelScope.launch {
+            isLoading = true
+            errorMessage = null
+
             try {
                 // TODO: ┏━ TASK #3.4 | #646
                 // TODO: ┗━ Ladeanimation hinzufügen
@@ -59,7 +65,11 @@ class ShopViewModel : ViewModel() {
                 // Hier bleibt Ladeanimation kurz sichtbar
                 delay(1000)
 
-                val response = FakeStoreApi.retrofitService.getArticles()
+                val response = if (limit == null) {
+                    FakeStoreApi.retrofitService.getArticles()
+                } else {
+                    FakeStoreApi.retrofitService.getArticlesByLimit(limit)
+                }
 
                 // TODO: ┏━ TASK #3.3 | #645
                 // TODO: ┗━ HTTP Status Codes
@@ -77,6 +87,21 @@ class ShopViewModel : ViewModel() {
             } finally {
                 isLoading = false
             }
+        }
+    }
+
+    // TODO: ┏━ TASK #4.2 | #648
+    // TODO: ┗━ UI Updaten: Limit festlegen
+
+    // Hier lädt App Artikel mit Limit
+    fun updateLimit(input: String) {
+        val onlyNumbers = input.filter { it.isDigit() }
+        limitInput = onlyNumbers
+
+        val limit = onlyNumbers.toIntOrNull()
+
+        if (limit != null && limit > 0) {
+            loadProducts(limit)
         }
     }
 

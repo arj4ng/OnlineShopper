@@ -43,6 +43,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -52,10 +53,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
@@ -80,34 +83,69 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
     val products = shopViewModel.products
     val isLoading = shopViewModel.isLoading
     val errorMessage = shopViewModel.errorMessage
+    val limitInput = shopViewModel.limitInput
 
     // TODO: ┏━ TASK #2.2 | #640
     // TODO: ┗━ UI und ViewModel erstellen
 
     // Hier zeigt UI Artikel aus API
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFFAF8FF))
             .padding(top = 64.dp)
     ) {
-        when {
-            isLoading -> {
-                LoadingView()
+        LimitInputField(
+            limitInput = limitInput,
+            onLimitChange = shopViewModel::updateLimit
+        )
+
+        Box(
+            modifier = Modifier.weight(1f)
+        ) {
+            when {
+                isLoading -> {
+                    LoadingView()
+                }
+
+                else -> {
+                    ProductList(products = products)
+                }
             }
 
-            else -> {
-                ProductList(products = products)
+            if (errorMessage != null) {
+                ErrorDialog(
+                    message = errorMessage,
+                    onConfirm = shopViewModel::dismissError
+                )
             }
-        }
-
-        if (errorMessage != null) {
-            ErrorDialog(
-                message = errorMessage,
-                onConfirm = shopViewModel::dismissError
-            )
         }
     }
+}
+
+@Composable
+fun LimitInputField(
+    limitInput: String,
+    onLimitChange: (String) -> Unit
+) {
+    // TODO: ┏━ TASK #4.2 | #648
+    // TODO: ┗━ UI Updaten: Limit festlegen
+
+    // Hier gibt User Artikel Limit ein
+    OutlinedTextField(
+        value = limitInput,
+        onValueChange = onLimitChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 72.dp, vertical = 16.dp),
+        label = {
+            Text(text = "Gib ein Limit ein")
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number
+        )
+    )
 }
 
 @Composable
