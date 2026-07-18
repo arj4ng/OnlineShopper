@@ -19,17 +19,28 @@ package de.syntax_institut.jetpack.a04_05_online_shopper.data.remote
 // TODO: ║     FakeStoreApi.kt   ║
 // TODO: ╚═══════════════════════╝
 
+import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
+import kotlinx.coroutines.runBlocking
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.http.GET
 
 
 // TODO: ┏━ TASK #1.2 | #635
 // TODO: ┗━ Api Grundgerüst erstellen
 
 // Hier steht Grundgerüst für API Anfragen
-interface FakeStoreApiService
+interface FakeStoreApiService {
+
+    // TODO: ┏━ TASK #1.3 | #636
+    // TODO: ┗━ Api Model und Endpunkt hinzufügen
+
+    // Hier lädt API alle Artikel
+    @GET("products")
+    suspend fun getArticles(): List<Product>
+}
 
 
 // Hier baut Retrofit Zugriff zur API
@@ -48,4 +59,14 @@ object FakeStoreApi {
     val retrofitService: FakeStoreApiService by lazy {
         retrofit.create(FakeStoreApiService::class.java)
     }
+}
+
+
+// TODO: ┏━ TASK #1.3 | #636
+// TODO: ┗━ Api Model und Endpunkt hinzufügen
+
+// Hier testet main kurz die API
+fun main() = runBlocking {
+    val articles = FakeStoreApi.retrofitService.getArticles()
+    println(articles)
 }
