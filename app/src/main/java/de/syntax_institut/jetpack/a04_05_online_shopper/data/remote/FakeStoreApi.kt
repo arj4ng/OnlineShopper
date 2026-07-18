@@ -20,9 +20,11 @@ package de.syntax_institut.jetpack.a04_05_online_shopper.data.remote
 // TODO: ╚═══════════════════════╝
 
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
-import kotlinx.coroutines.runBlocking
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.GET
@@ -51,8 +53,21 @@ object FakeStoreApi {
         .add(KotlinJsonAdapterFactory())
         .build()
 
+    // TODO: ┏━ TASK #2.3 | #641
+    // TODO: ┗━ LoggingInterceptor einrichten
+
+    // Hier loggt App API Anfragen
+    private val loggingInterceptor = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
+    private val okHttpClient = OkHttpClient.Builder()
+        .addInterceptor(loggingInterceptor)
+        .build()
+
     private val retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)
+        .client(okHttpClient)
         .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
 
