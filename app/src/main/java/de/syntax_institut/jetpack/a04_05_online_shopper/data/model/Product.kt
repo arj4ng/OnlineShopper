@@ -27,4 +27,11 @@ package de.syntax_institut.jetpack.a04_05_online_shopper.data.model
 data class Product(
     val id: Int,
     val title: String,
+
+    // TODO: ┏━ TASK #2.1 | #639
+    // TODO: ┗━ Model erweitern
+
+    // Hier bekommt Artikel Preis und Bild
+    val price: Double,
+    val image: String,
 )
