@@ -1,17 +1,56 @@
 package de.syntax_institut.jetpack.a04_05_online_shopper
 
+// app/src/main/java/de/syntax_institut/jetpack/a04_05_online_shopper/MainActivity.kt
+// MainActivity
+//
+// Created by Arjang Khademi on 18.07.2026
+/*
+  ╔════════════════════════════════════════════════════════╗
+  ║  █████╗ ██████╗      ██╗ ██╗  ██╗ ███╗   ██╗  ██████╗  ║
+  ║ ██╔══██╗██╔══██╗     ██║ ██║  ██║ ████╗  ██║ ██╔════╝  ║
+  ║ ███████║██████╔╝     ██║ ███████║ ██╔██╗ ██║ ██║  ███╗ ║
+  ║ ██╔══██║██╔══██╗██   ██║ ╚════██║ ██║╚██╗██║ ██║   ██║ ║
+  ║ ██║  ██║██║  ██║╚█████╔╝      ██║ ██║ ╚████║ ╚██████╔╝ ║
+  ║ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚════╝       ╚═╝ ╚═╝  ╚═══╝  ╚═════╝  ║
+  ╚═════════════════════════════════════════ [ DEV TAG ] ══╝
+*/
+
+// TODO: ╔══ [ OnlineShopper ] ══╗
+// TODO: ║     MainActivity.kt   ║
+// TODO: ╚═══════════════════════╝
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
+import de.syntax_institut.jetpack.a04_05_online_shopper.ui.ShopViewModel
 import de.syntax_institut.jetpack.a04_05_online_shopper.ui.theme.AppTheme
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,29 +58,127 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                ShopScreen()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
+fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
+    val products = shopViewModel.products
+    val isLoading = shopViewModel.isLoading
+    val errorMessage = shopViewModel.errorMessage
+
+    // TODO: ┏━ TASK #2.2 | #640
+    // TODO: ┗━ UI und ViewModel erstellen
+
+    // Hier zeigt UI Artikel aus API
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFAF8FF))
+            .padding(top = 64.dp)
+    ) {
+        when {
+            isLoading -> {
+                MessageText(message = "Artikel werden geladen...")
+            }
+
+            errorMessage != null -> {
+                MessageText(message = errorMessage)
+            }
+
+            else -> {
+                ProductList(products = products)
+            }
+        }
+    }
+}
+
+@Composable
+fun ProductList(products: List<Product>) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(36.dp),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            top = 24.dp,
+            end = 20.dp,
+            bottom = 24.dp
+        )
+    ) {
+        items(products) { product ->
+            ProductCard(product = product)
+        }
+    }
+}
+
+@Composable
+fun ProductCard(product: Product) {
+    val priceText = String.format(Locale.US, "%.2f€", product.price)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFE5E7F0)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 8.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(42.dp)
+        ) {
+            Text(
+                text = product.title,
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF003A70),
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 34.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "Preis: $priceText",
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF003A70),
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+fun MessageText(message: String) {
     Text(
-        text = "Hello $name!",
-        modifier = modifier
+        text = message,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        color = MaterialTheme.colorScheme.primary,
+        textAlign = TextAlign.Center
     )
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun ProductCardPreview() {
     AppTheme {
-        Greeting("Android")
+        ProductCard(
+            product = Product(
+                id = 1,
+                title = "Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",
+                price = 109.95,
+                image = ""
+            )
+        )
     }
 }
