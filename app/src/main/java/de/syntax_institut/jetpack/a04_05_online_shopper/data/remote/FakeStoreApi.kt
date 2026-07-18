@@ -29,6 +29,7 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Query
 
 
 // TODO: ┏━ TASK #1.2 | #635
@@ -43,6 +44,13 @@ interface FakeStoreApiService {
     // Hier lädt API alle Artikel
     @GET("products")
     suspend fun getArticles(): Response<List<Product>>
+
+    // TODO: ┏━ TASK #4.1 | #647
+    // TODO: ┗━ API-Antwort limitieren
+
+    // Hier lädt API begrenzte Artikel
+    @GET("products")
+    suspend fun getArticlesByLimit(@Query("limit") limit: Int): Response<List<Product>>
 }
 
 
@@ -83,6 +91,6 @@ object FakeStoreApi {
 
 // Hier testet main kurz die API
 fun main() = runBlocking {
-    val articles = FakeStoreApi.retrofitService.getArticles().body()
+    val articles = FakeStoreApi.retrofitService.getArticlesByLimit(1).body()
     println(articles)
 }
