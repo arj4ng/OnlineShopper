@@ -24,6 +24,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,9 +41,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -54,7 +57,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
 import de.syntax_institut.jetpack.a04_05_online_shopper.ui.ShopViewModel
 import de.syntax_institut.jetpack.a04_05_online_shopper.ui.theme.AppTheme
@@ -90,7 +93,7 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
     ) {
         when {
             isLoading -> {
-                MessageText(message = "Artikel werden geladen...")
+                LoadingView()
             }
 
             else -> {
@@ -161,18 +164,29 @@ fun ProductCard(product: Product) {
             // TODO: ┏━ TASK #3.2 | #644
             // TODO: ┗━ Placeholder und Error Images implementieren
 
-            // Hier lädt Karte Artikelbild
-            AsyncImage(
+            // TODO: ┏━ TASK #3.4 | #646
+            // TODO: ┗━ Ladeanimation hinzufügen
+
+            // Hier lädt Bild mit Animation
+            SubcomposeAsyncImage(
                 model = product.image,
                 contentDescription = product.title,
-                placeholder = painterResource(R.drawable.ic_image_placeholder),
-                error = painterResource(R.drawable.ic_image_error),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(320.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(Color.White),
-                contentScale = ContentScale.Fit
+                contentScale = ContentScale.Fit,
+                loading = {
+                    ImageLoadingView()
+                },
+                error = {
+                    Image(
+                        painter = painterResource(R.drawable.ic_image_error),
+                        contentDescription = "Bild konnte nicht geladen werden",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             )
 
             Text(
@@ -184,6 +198,35 @@ fun ProductCard(product: Product) {
                 textAlign = TextAlign.Center
             )
         }
+    }
+}
+
+@Composable
+fun LoadingView() {
+    // TODO: ┏━ TASK #3.4 | #646
+    // TODO: ┗━ Ladeanimation hinzufügen
+
+    // Hier zeigt App Ladeanimation
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            color = Color(0xFF003A70)
+        )
+    }
+}
+
+@Composable
+fun ImageLoadingView() {
+    // Hier zeigt Bild Ladeanimation
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            color = Color(0xFF003A70)
+        )
     }
 }
 

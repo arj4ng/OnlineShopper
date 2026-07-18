@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.remote.FakeStoreApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -52,6 +53,12 @@ class ShopViewModel : ViewModel() {
     private fun loadProducts() {
         viewModelScope.launch {
             try {
+                // TODO: ┏━ TASK #3.4 | #646
+                // TODO: ┗━ Ladeanimation hinzufügen
+
+                // Hier bleibt Ladeanimation kurz sichtbar
+                delay(1000)
+
                 val response = FakeStoreApi.retrofitService.getArticles()
 
                 // TODO: ┏━ TASK #3.3 | #645
