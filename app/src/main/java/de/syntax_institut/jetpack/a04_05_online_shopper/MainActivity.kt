@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -157,10 +158,15 @@ fun ProductCard(product: Product) {
             // TODO: ┏━ TASK #3.1 | #643
             // TODO: ┗━ Bilder mit Async Image laden
 
+            // TODO: ┏━ TASK #3.2 | #644
+            // TODO: ┗━ Placeholder und Error Images implementieren
+
             // Hier lädt Karte Artikelbild
             AsyncImage(
                 model = product.image,
                 contentDescription = product.title,
+                placeholder = painterResource(R.drawable.ic_image_placeholder),
+                error = painterResource(R.drawable.ic_image_error),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(320.dp)
