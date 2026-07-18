@@ -24,7 +24,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.syntax_institut.jetpack.a04_05_online_shopper.BuildConfig
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
+import de.syntax_institut.jetpack.a04_05_online_shopper.data.remote.CatApi
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.remote.FakeStoreApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -51,8 +53,12 @@ class ShopViewModel : ViewModel() {
     var selectedCategoryName by mutableStateOf("Alles")
         private set
 
+    var catImageUrl by mutableStateOf("")
+        private set
+
     init {
         loadProducts()
+        loadCatImage()
     }
 
     // Hier lädt App Artikel beim Start
@@ -128,6 +134,26 @@ class ShopViewModel : ViewModel() {
             "Schmuck" -> loadProducts(category = "jewelery")
             "Elektronische Geräte" -> loadProducts(category = "electronics")
             else -> loadProducts()
+        }
+    }
+
+    // TODO: ┏━ TASK #4.5 | #651
+    // TODO: ┗━ Cat API mit API Key
+
+    // Hier lädt App Katzenbild
+    private fun loadCatImage() {
+        viewModelScope.launch {
+            try {
+                val response = CatApi.retrofitService.getCatImages(
+                    apiKey = BuildConfig.CAT_API_KEY
+                )
+
+                if (response.isSuccessful) {
+                    catImageUrl = response.body()?.firstOrNull()?.url.orEmpty()
+                }
+            } catch (exception: Exception) {
+                catImageUrl = ""
+            }
         }
     }
 

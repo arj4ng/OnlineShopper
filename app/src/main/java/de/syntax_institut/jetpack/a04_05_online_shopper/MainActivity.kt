@@ -20,6 +20,8 @@ package de.syntax_institut.jetpack.a04_05_online_shopper
 // TODO: ╚═══════════════════════╝
 
 import android.os.Bundle
+import android.graphics.Color as AndroidColor
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -75,7 +77,16 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT
+            )
+        )
         setContent {
             AppTheme {
                 ShopScreen()
@@ -91,6 +102,7 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
     val errorMessage = shopViewModel.errorMessage
     val limitInput = shopViewModel.limitInput
     val selectedCategoryName = shopViewModel.selectedCategoryName
+    val catImageUrl = shopViewModel.catImageUrl
 
     // TODO: ┏━ TASK #2.2 | #640
     // TODO: ┗━ UI und ViewModel erstellen
@@ -100,7 +112,7 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFFAF8FF))
-            .padding(top = 64.dp)
+            .padding(top = 48.dp)
     ) {
         FilterRow(
             selectedCategoryName = selectedCategoryName,
@@ -118,7 +130,10 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
                 }
 
                 else -> {
-                    ProductList(products = products)
+                    ProductList(
+                        products = products,
+                        catImageUrl = catImageUrl
+                    )
                 }
             }
 
@@ -128,6 +143,57 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
                     onConfirm = shopViewModel::dismissError
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun CatImageCard(catImageUrl: String) {
+    // TODO: ┏━ TASK #4.5 | #651
+    // TODO: ┗━ Cat API mit API Key
+
+    // Hier zeigt UI Katzenbild
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 0.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFE5E7F0)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "Katzenbonus",
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF003A70),
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+
+            SubcomposeAsyncImage(
+                model = catImageUrl,
+                contentDescription = "Katzenbild",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.White),
+                contentScale = ContentScale.Crop,
+                loading = {
+                    ImageLoadingView()
+                },
+                error = {
+                    Image(
+                        painter = painterResource(R.drawable.ic_image_error),
+                        contentDescription = "Katzenbild konnte nicht geladen werden",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            )
         }
     }
 }
@@ -187,7 +253,8 @@ fun CategoryDropDown(
                 .width(150.dp)
                 .height(56.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF314A82)
+                containerColor = Color(0xFF314A82),
+                contentColor = Color.White
             ),
             shape = RoundedCornerShape(28.dp)
         ) {
@@ -247,17 +314,26 @@ fun LimitInputField(
 }
 
 @Composable
-fun ProductList(products: List<Product>) {
+fun ProductList(
+    products: List<Product>,
+    catImageUrl: String
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(36.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
         contentPadding = PaddingValues(
             start = 20.dp,
-            top = 24.dp,
+            top = 8.dp,
             end = 20.dp,
             bottom = 24.dp
         )
     ) {
+        if (catImageUrl.isNotBlank()) {
+            item {
+                CatImageCard(catImageUrl = catImageUrl)
+            }
+        }
+
         items(products) { product ->
             ProductCard(product = product)
         }
@@ -281,16 +357,16 @@ fun ProductCard(product: Product) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(42.dp)
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Text(
                 text = product.title,
                 modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFF003A70),
-                fontSize = 28.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                lineHeight = 34.sp,
+                lineHeight = 29.sp,
                 textAlign = TextAlign.Center
             )
 
@@ -309,7 +385,7 @@ fun ProductCard(product: Product) {
                 contentDescription = product.title,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(320.dp)
+                    .height(240.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(Color.White),
                 contentScale = ContentScale.Fit,
@@ -329,7 +405,7 @@ fun ProductCard(product: Product) {
                 text = "Preis: $priceText",
                 modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFF003A70),
-                fontSize = 30.sp,
+                fontSize = 25.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
