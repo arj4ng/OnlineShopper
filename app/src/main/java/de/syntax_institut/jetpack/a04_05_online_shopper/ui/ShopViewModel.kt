@@ -48,12 +48,18 @@ class ShopViewModel : ViewModel() {
     var limitInput by mutableStateOf("")
         private set
 
+    var selectedCategoryName by mutableStateOf("Alles")
+        private set
+
     init {
         loadProducts()
     }
 
     // Hier lädt App Artikel beim Start
-    private fun loadProducts(limit: Int? = null) {
+    private fun loadProducts(
+        limit: Int? = null,
+        category: String? = null
+    ) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
@@ -66,7 +72,11 @@ class ShopViewModel : ViewModel() {
                 delay(1000)
 
                 val response = if (limit == null) {
-                    FakeStoreApi.retrofitService.getArticles()
+                    if (category == null) {
+                        FakeStoreApi.retrofitService.getArticles()
+                    } else {
+                        FakeStoreApi.retrofitService.getArticlesByCategory(category)
+                    }
                 } else {
                     FakeStoreApi.retrofitService.getArticlesByLimit(limit)
                 }
@@ -102,6 +112,22 @@ class ShopViewModel : ViewModel() {
 
         if (limit != null && limit > 0) {
             loadProducts(limit)
+        }
+    }
+
+    // TODO: ┏━ TASK #4.4 | #650
+    // TODO: ┗━ UI updaten: Kategorie auswählen
+
+    // Hier lädt App gewählte Kategorie
+    fun updateCategory(categoryName: String) {
+        selectedCategoryName = categoryName
+
+        when (categoryName) {
+            "Herrenmode" -> loadProducts(category = "men's clothing")
+            "Frauenmode" -> loadProducts(category = "women's clothing")
+            "Schmuck" -> loadProducts(category = "jewelery")
+            "Elektronische Geräte" -> loadProducts(category = "electronics")
+            else -> loadProducts()
         }
     }
 

@@ -29,10 +29,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,10 +44,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +90,7 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
     val isLoading = shopViewModel.isLoading
     val errorMessage = shopViewModel.errorMessage
     val limitInput = shopViewModel.limitInput
+    val selectedCategoryName = shopViewModel.selectedCategoryName
 
     // TODO: ┏━ TASK #2.2 | #640
     // TODO: ┗━ UI und ViewModel erstellen
@@ -95,8 +102,10 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
             .background(Color(0xFFFAF8FF))
             .padding(top = 64.dp)
     ) {
-        LimitInputField(
+        FilterRow(
+            selectedCategoryName = selectedCategoryName,
             limitInput = limitInput,
+            onCategoryClick = shopViewModel::updateCategory,
             onLimitChange = shopViewModel::updateLimit
         )
 
@@ -124,9 +133,100 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
 }
 
 @Composable
+fun FilterRow(
+    selectedCategoryName: String,
+    limitInput: String,
+    onCategoryClick: (String) -> Unit,
+    onLimitChange: (String) -> Unit
+) {
+    // TODO: ┏━ TASK #4.4 | #650
+    // TODO: ┗━ UI updaten: Kategorie auswählen
+
+    // Hier zeigt UI Filter oben
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CategoryDropDown(
+            selectedCategoryName = selectedCategoryName,
+            onCategoryClick = onCategoryClick
+        )
+
+        LimitInputField(
+            limitInput = limitInput,
+            onLimitChange = onLimitChange,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+fun CategoryDropDown(
+    selectedCategoryName: String,
+    onCategoryClick: (String) -> Unit
+) {
+    val categories = listOf(
+        "Herrenmode",
+        "Frauenmode",
+        "Schmuck",
+        "Elektronische Geräte",
+        "Alles"
+    )
+    val isMenuOpen = remember { mutableStateOf(false) }
+
+    // Hier öffnet User Kategorie Auswahl
+    Box {
+        Button(
+            onClick = {
+                isMenuOpen.value = true
+            },
+            modifier = Modifier
+                .width(150.dp)
+                .height(56.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF314A82)
+            ),
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Text(
+                text = selectedCategoryName,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 15.sp,
+                maxLines = 2,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        DropdownMenu(
+            expanded = isMenuOpen.value,
+            onDismissRequest = {
+                isMenuOpen.value = false
+            }
+        ) {
+            categories.forEach { categoryName ->
+                DropdownMenuItem(
+                    text = {
+                        Text(text = categoryName)
+                    },
+                    onClick = {
+                        isMenuOpen.value = false
+                        onCategoryClick(categoryName)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun LimitInputField(
     limitInput: String,
-    onLimitChange: (String) -> Unit
+    onLimitChange: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     // TODO: ┏━ TASK #4.2 | #648
     // TODO: ┗━ UI Updaten: Limit festlegen
@@ -135,9 +235,7 @@ fun LimitInputField(
     OutlinedTextField(
         value = limitInput,
         onValueChange = onLimitChange,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 72.dp, vertical = 16.dp),
+        modifier = modifier,
         label = {
             Text(text = "Gib ein Limit ein")
         },
