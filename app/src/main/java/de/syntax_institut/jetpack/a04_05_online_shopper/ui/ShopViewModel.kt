@@ -27,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.model.Product
 import de.syntax_institut.jetpack.a04_05_online_shopper.data.remote.FakeStoreApi
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 
 // TODO: ┏━ TASK #2.2 | #640
@@ -51,12 +52,36 @@ class ShopViewModel : ViewModel() {
     private fun loadProducts() {
         viewModelScope.launch {
             try {
-                products = FakeStoreApi.retrofitService.getArticles()
-            } catch (exception: Exception) {
+                val response = FakeStoreApi.retrofitService.getArticles()
+
+                // TODO: ┏━ TASK #3.3 | #645
+                // TODO: ┗━ HTTP Status Codes
+
+                // Hier prüft App HTTP Antwort
+                if (response.isSuccessful) {
+                    products = response.body() ?: emptyList()
+                } else {
+                    errorMessage = getErrorMessage(response.code())
+                }
+            } catch (exception: IOException) {
                 errorMessage = "Bitte prüfe deine Internetverbindung und versuche es später erneut."
+            } catch (exception: Exception) {
+                errorMessage = "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es später erneut."
             } finally {
                 isLoading = false
             }
+        }
+    }
+
+    // Hier übersetzt App Status Codes
+    private fun getErrorMessage(statusCode: Int): String {
+        return when (statusCode) {
+            400 -> "Die Anfrage konnte nicht verarbeitet werden."
+            401 -> "Du bist nicht angemeldet. Bitte melde dich erneut an."
+            403 -> "Du hast dafür keine Berechtigung."
+            404 -> "Die Artikel wurden nicht gefunden."
+            in 500..599 -> "Auf dem Server ist etwas schiefgelaufen. Bitte versuche es später erneut."
+            else -> "Artikel konnten nicht geladen werden. Bitte versuche es später erneut."
         }
     }
 

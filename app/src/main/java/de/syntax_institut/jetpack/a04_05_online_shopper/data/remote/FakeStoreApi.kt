@@ -25,6 +25,7 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.GET
@@ -41,7 +42,7 @@ interface FakeStoreApiService {
 
     // Hier lädt API alle Artikel
     @GET("products")
-    suspend fun getArticles(): List<Product>
+    suspend fun getArticles(): Response<List<Product>>
 }
 
 
@@ -82,6 +83,6 @@ object FakeStoreApi {
 
 // Hier testet main kurz die API
 fun main() = runBlocking {
-    val articles = FakeStoreApi.retrofitService.getArticles()
+    val articles = FakeStoreApi.retrofitService.getArticles().body()
     println(articles)
 }
