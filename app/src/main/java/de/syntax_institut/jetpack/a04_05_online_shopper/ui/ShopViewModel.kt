@@ -53,10 +53,18 @@ class ShopViewModel : ViewModel() {
             try {
                 products = FakeStoreApi.retrofitService.getArticles()
             } catch (exception: Exception) {
-                errorMessage = "Artikel konnten nicht geladen werden."
+                errorMessage = "Bitte prüfe deine Internetverbindung und versuche es später erneut."
             } finally {
                 isLoading = false
             }
         }
+    }
+
+    // TODO: ┏━ TASK #2.4 | #642
+    // TODO: ┗━ Fehlerbehandlung einrichten
+
+    // Hier schließt User Fehlermeldung
+    fun dismissError() {
+        errorMessage = null
     }
 }

@@ -34,6 +34,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -85,13 +88,16 @@ fun ShopScreen(shopViewModel: ShopViewModel = viewModel()) {
                 MessageText(message = "Artikel werden geladen...")
             }
 
-            errorMessage != null -> {
-                MessageText(message = errorMessage)
-            }
-
             else -> {
                 ProductList(products = products)
             }
+        }
+
+        if (errorMessage != null) {
+            ErrorDialog(
+                message = errorMessage,
+                onConfirm = shopViewModel::dismissError
+            )
         }
     }
 }
@@ -165,6 +171,38 @@ fun MessageText(message: String) {
             .padding(24.dp),
         color = MaterialTheme.colorScheme.primary,
         textAlign = TextAlign.Center
+    )
+}
+
+@Composable
+fun ErrorDialog(
+    message: String,
+    onConfirm: () -> Unit
+) {
+    // TODO: ┏━ TASK #2.4 | #642
+    // TODO: ┗━ Fehlerbehandlung einrichten
+
+    // Hier informiert Dialog über Fehler
+    AlertDialog(
+        onDismissRequest = onConfirm,
+        title = {
+            Text(text = "Fehler")
+        },
+        text = {
+            Text(text = message)
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF314A82)
+                )
+            ) {
+                Text(text = "OK")
+            }
+        },
+        containerColor = Color(0xFFE5E7F0),
+        shape = RoundedCornerShape(28.dp)
     )
 }
 
